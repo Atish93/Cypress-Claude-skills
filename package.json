@@ -1,0 +1,26 @@
+{
+  "name": "cypress-claude-skills",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "open": "cypress open",
+    "test:ui": "cypress run --spec 'cypress/e2e/ui/**/*.cy.js' --reporter cypress-mochawesome-reporter",
+    "test:api": "cypress run --spec 'cypress/e2e/api/**/*.cy.js' --reporter cypress-mochawesome-reporter",
+    "test:all": "cypress run --reporter cypress-mochawesome-reporter",
+    "report:merge": "mochawesome-merge cypress/reports/*.json -o cypress/reports/combined.json",
+    "report:generate": "marge cypress/reports/combined.json -f report -o cypress/reports/html"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Cypress Hybrid Automation Framework for UI and API testing",
+  "devDependencies": {
+    "@faker-js/faker": "^9.9.0",
+    "cypress": "^15.14.0",
+    "cypress-mochawesome-reporter": "^3.8.4",
+    "dotenv": "^17.4.2",
+    "mochawesome": "^7.1.4",
+    "mochawesome-merge": "^4.4.1",
+    "mochawesome-report-generator": "^6.3.2"
+  }
+}

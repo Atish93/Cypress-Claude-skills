@@ -1,0 +1,15 @@
+{
+  "baseUrl": "https://www.saucedemo.com",
+  "pages": {
+    "home": "/",
+    "inventory": "/inventory.html",
+    "cart": "/cart.html",
+    "checkout": "/checkout-step-one.html",
+    "checkoutOverview": "/checkout-step-two.html",
+    "checkoutComplete": "/checkout-complete.html"
+  },
+  "assets": {
+    "staticJs": "/static/js/main.chunk.js",
+    "staticCss": "/static/css/main.chunk.css"
+  }
+}
