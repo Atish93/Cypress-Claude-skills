@@ -4,4 +4,3 @@ cypress/videos/
 cypress/reports/*.json
 cypress/reports/html/
 .env
-.claude/
