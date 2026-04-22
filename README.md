@@ -17,12 +17,14 @@ A scalable Cypress automation framework for UI and API testing, built using the 
   - [Fixtures](#fixtures)
   - [Reporting](#reporting)
 - [Claude AI Skills](#claude-ai-skills)
+  - [create-test-flow](#create-test-flow)
   - [generate-cypress-test](#generate-cypress-test)
   - [generate-page-object](#generate-page-object)
   - [generate-fixture](#generate-fixture)
   - [generate-api-test](#generate-api-test)
   - [debug-cypress-test](#debug-cypress-test)
   - [cypress-infra-upgrade](#cypress-infra-upgrade)
+  - [git-push-pr](#git-push-pr)
 
 ---
 
@@ -53,25 +55,42 @@ The framework is designed to scale across multiple pages and test flows without 
 
 ```
 cypress-claude-skills/
+├── .claude/
+│   ├── commands/                        # Claude AI slash-command skills
+│   │   ├── create-test-flow.md          # Orchestrator: fixture → POM → spec pipeline
+│   │   ├── generate-cypress-test.md     # Generate UI test spec
+│   │   ├── generate-page-object.md      # Generate Page Object Model class
+│   │   ├── generate-fixture.md          # Generate JSON test data fixture
+│   │   ├── generate-api-test.md         # Generate API test spec
+│   │   ├── debug-cypress-test.md        # Diagnose and fix failing tests
+│   │   ├── cypress-infra-upgrade.md     # Upgrade framework infrastructure
+│   │   └── git-push-pr.md              # Branch → commit → push → PR workflow
+│   ├── scripts/
+│   │   └── cypress-failure-check.sh     # PostToolUse hook: auto-detect test failures
+│   └── settings.json                    # Hook configuration
 ├── cypress/
 │   ├── e2e/
 │   │   ├── ui/
 │   │   │   ├── login/
 │   │   │   │   └── login.cy.js           # Login flow UI tests
-│   │   │   └── inventory/
-│   │   │       └── inventory.cy.js       # Inventory + cart UI tests
+│   │   │   ├── inventory/
+│   │   │   │   └── inventory.cy.js       # Inventory + cart UI tests
+│   │   │   └── checkout/
+│   │   │       └── checkout.cy.js        # Checkout flow UI tests
 │   │   └── api/
 │   │       └── auth/
 │   │           └── auth.api.cy.js        # HTTP availability + response tests
 │   ├── fixtures/
 │   │   ├── ui/
-│   │   │   └── users.json               # Test user credentials by role
+│   │   │   ├── users.json               # Test user credentials by role
+│   │   │   └── checkout.json            # Checkout form test data
 │   │   └── api/
 │   │       └── endpoints.json           # API endpoint definitions
 │   ├── pages/
 │   │   ├── LoginPage.js                 # Login page POM
 │   │   ├── InventoryPage.js             # Inventory/products page POM
 │   │   ├── CartPage.js                  # Cart page POM
+│   │   ├── CheckoutPage.js              # Checkout flow POM (step 1, 2, complete)
 │   │   └── ProductsPage.js              # Products page POM
 │   ├── support/
 │   │   ├── e2e.js                       # Global support file (imports, hooks)
@@ -233,6 +252,31 @@ open cypress/reports/html/report.html
 
 This project uses **Claude Code** with custom skills to automate repetitive framework tasks. Skills are invoked via slash commands inside the Claude Code terminal.
 
+### create-test-flow
+
+Orchestrator skill that runs the **full test creation pipeline in one command** — fixture → Page Object → spec — all wired together for a given feature. Use this instead of running the three generation skills separately.
+
+**Trigger phrases:** "create test flow for [feature]", "generate everything for [page]", "scaffold tests for [feature]", "build full test suite for [page]"
+
+**Usage:**
+
+```
+/create-test-flow generate everything for the checkout page
+/create-test-flow scaffold tests for the profile page
+```
+
+**Pipeline it runs (in sequence):**
+
+| Step | Output |
+|---|---|
+| 1 | `cypress/fixtures/ui/<feature>.json` — test data with valid, invalid, edge entries |
+| 2 | `cypress/pages/<Feature>Page.js` — POM with selectors, actions, assertions |
+| 3 | `cypress/e2e/ui/<feature>/<feature>.cy.js` — spec with happy path + negative cases |
+
+All three files are consistent — fixture field names match POM method params, POM imports match spec imports.
+
+---
+
 ### generate-cypress-test
 
 Generates a complete, ready-to-run Cypress UI spec using the project's POM and fixture conventions.
@@ -358,6 +402,40 @@ Applies infrastructure improvements to the framework — login flow, config, glo
 - `cypress/fixtures/`
 
 **Never modifies** `cypress/e2e/**/*.cy.js` test specs.
+
+---
+
+### git-push-pr
+
+Full Git workflow automation — creates a feature branch, stages changes, commits with a conventional message, pushes to origin, and opens a pull request against `main`. Force push is permanently blocked.
+
+**Trigger phrases:** "push my changes", "create a branch and push", "commit and push to github", "open a PR", "save my work to github", "create pull request"
+
+**Usage:**
+
+```
+/git-push-pr push my checkout changes — branch checkout-tests, message "add checkout page tests"
+/git-push-pr save my work — branch login-fixes, message "fix login error assertions"
+```
+
+**Pipeline it runs:**
+
+| Step | Action |
+|---|---|
+| 1 | Validates branch name and commit message — asks if missing |
+| 2 | Checks git state — guards against clean tree, duplicate branches, existing `feat/*` branch |
+| 3 | Shows file list and **waits for your confirmation** before staging |
+| 4 | Creates `feat/<branch>`, stages files, commits with `feat: <message>` |
+| 5 | Pushes to `origin/feat/<branch>` — standard push only |
+| 6 | Opens PR against `main` via `gh` CLI or prints the GitHub URL |
+
+**Safety rules always enforced:**
+- `--force` and `--force-with-lease` are **never used** under any circumstance
+- `.env`, `*.key`, `*credentials*` files are **auto-skipped**
+- Pre-commit hooks are **never bypassed** (`--no-verify` blocked)
+- Always **confirms file list** before committing
+
+> **Tip:** Install `gh` CLI (`brew install gh && gh auth login`) to get full automated PR creation with title, summary, and test plan pre-filled.
 
 ---
 
